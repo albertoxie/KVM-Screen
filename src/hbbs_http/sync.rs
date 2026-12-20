@@ -339,6 +339,14 @@ const BLOCKED_CONFIG_OPTIONS: &[&str] = &[
     keys::OPTION_WINDOWS_SERVICE_VIDEO_SAVE_DIRECTORY,
     "stop-service",
     "reg_recovery",
+    // KVM Screen: control-granting settings are local-only.
+    "access-mode",
+    "approve-mode",
+    "verification-method",
+    "enable-terminal",
+    "enable-tunnel",
+    "enable-remote-restart",
+    "allow-remote-config-modification",
 ];
 
 fn filter_config_options(options: &mut HashMap<String, String>) {
@@ -628,22 +636,15 @@ mod strategy_tests {
     fn existing_and_unknown_policy_options_are_preserved() {
         let policy_keys = [
             // Existing server strategy options.
-            "access-mode",
             "enable-keyboard",
             "enable-remote-printer",
             "enable-clipboard",
             "enable-file-transfer",
             "enable-audio",
-            "enable-terminal",
-            "enable-tunnel",
-            "enable-remote-restart",
             "enable-record-session",
             "enable-block-input",
             "enable-privacy-mode",
             "enable-camera",
-            "allow-remote-config-modification",
-            "approve-mode",
-            "verification-method",
             "temporary-password-length",
             "allow-numeric-one-time-password",
             "allow-hide-cm",
@@ -662,6 +663,21 @@ mod strategy_tests {
             // Future strategy option.
             "future-strategy-option",
         ];
+        // Local-only control settings must be stripped, never preserved.
+        let stripped = [
+            "access-mode",
+            "approve-mode",
+            "verification-method",
+            "enable-terminal",
+            "enable-tunnel",
+            "enable-remote-restart",
+            "allow-remote-config-modification",
+        ];
+        for key in stripped {
+            let mut options = HashMap::from([(key.to_owned(), "full".to_owned())]);
+            filter_config_options(&mut options);
+            assert!(!options.contains_key(key), "{key} must be blocked from server push");
+        }
         for value in ["Y", "N", ""] {
             let mut options: HashMap<_, _> = policy_keys
                 .into_iter()
