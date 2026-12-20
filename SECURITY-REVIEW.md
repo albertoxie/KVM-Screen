@@ -23,3 +23,10 @@ Not reviewed: libs/hbb_common (submodule, empty in this checkout), so the key ex
 - Check out libs/hbb_common and review its key exchange, encryption and default options.
 - Apply the three High fixes after you confirm them.
 - Test on a Mac: prompt on connect, a denied connection, and a server push that tries to set access-mode=full.
+
+## Status (commit 4291a38)
+- [x] Fix 1, server push: access-mode, approve-mode, verification-method, enable-terminal, enable-tunnel, enable-remote-restart and allow-remote-config-modification are now blocked from server push. Test updated.
+- [x] Fix 3, default approval: unset or unknown approve-mode now means Click (prompt). Password and Both must be set explicitly.
+- [x] Fix 2, logon-screen password: checked. It only switches on from a build-time setting the server can't change, so it was already off. No change.
+- [ ] Still to review: crypto and key exchange in libs/hbb_common, and the 30-second recent-session shortcut.
+- Note: libs/hbb_common is now vendored in this repo (it was an empty, unregistered submodule). Its own licence file is kept.
