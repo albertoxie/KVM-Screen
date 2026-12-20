@@ -28,5 +28,18 @@ Not reviewed: libs/hbb_common (submodule, empty in this checkout), so the key ex
 - [x] Fix 1, server push: access-mode, approve-mode, verification-method, enable-terminal, enable-tunnel, enable-remote-restart and allow-remote-config-modification are now blocked from server push. Test updated.
 - [x] Fix 3, default approval: unset or unknown approve-mode now means Click (prompt). Password and Both must be set explicitly.
 - [x] Fix 2, logon-screen password: checked. It only switches on from a build-time setting the server can't change, so it was already off. No change.
-- [ ] Still to review: crypto and key exchange in libs/hbb_common, and the 30-second recent-session shortcut.
+- [x] Crypto reviewed (see below).
+- [ ] Still to do: set our own server key (High, below) and decide whether an unverified peer should be refused.
+- [ ] Still to review: the 30-second recent-session shortcut.
 - Note: libs/hbb_common is now vendored in this repo (it was an empty, unregistered submodule). Its own licence file is kept.
+
+## Crypto review (libs/hbb_common, vendored)
+Good:
+- Session traffic: secretbox (XSalsa20-Poly1305) per direction, with a counter nonce.
+- Subkeys: BLAKE2b over a transcript that includes both public keys.
+- Handshake key pairs are generated per connection (server.rs, client.rs), so the all-zero box nonce is safe.
+
+High (new):
+5. Trust root is RustDesk's key. config.rs sets RS_PUB_KEY to RustDesk's public key, and client.rs verifies the peer's signed identity against it unless the key option is set. Our self-hosted server can't sign with that key, so verification fails. When it fails, the client falls back to an unverified session instead of refusing it. That means a man in the middle is not detected.
+   Proposed: generate KVM Screen's own server key pair on the relay, build the client with that public key as RS_PUB_KEY, and refuse sessions when identity can't be verified (in our build only).
+   Needs from you: set up hbbs on the spare Mac mini and give me the public key from its .pub file. It's not a secret, and I'll need it to build.
